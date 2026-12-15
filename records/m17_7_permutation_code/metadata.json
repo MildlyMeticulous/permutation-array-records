@@ -1,0 +1,15 @@
+{
+  "n": 17,
+  "d": 7,
+  "cosets": 8962,
+  "code_size": 851748480,
+  "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
+  "benchmark": "99,497,746 (derived Gilber-Varshamov reference; no public coset entry found)",
+  "benchmark_cosets": 1047,
+  "benchmark_size": 99497746,
+  "witness_file": "witness.txt",
+  "witness_sha256": "2012209849799ff5d4bdfc9072215016a56c9154d335950ef32d1cca330f0c65",
+  "pairs_checked": 40154241,
+  "verifier_type": "wrap17",
+  "workers_default": 8
+}

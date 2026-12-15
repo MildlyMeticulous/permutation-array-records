@@ -1,0 +1,15 @@
+{
+  "n": 14,
+  "d": 6,
+  "cosets": 173,
+  "code_size": 16441920,
+  "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
+  "benchmark": "10,929,600 (115 cosets), Bereg-Levy-Sudborough / live coset page",
+  "benchmark_cosets": 115,
+  "benchmark_size": 10929600,
+  "witness_file": "witness.txt",
+  "witness_sha256": "aad0d25037711ae6dc2680f902bb09df70d07284613d7ca879766667cef4c67a",
+  "pairs_checked": 14878,
+  "verifier_type": "canon",
+  "workers_default": 4
+}

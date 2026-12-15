@@ -1,0 +1,15 @@
+{
+  "n": 15,
+  "d": 5,
+  "cosets": 14103,
+  "code_size": 1340349120,
+  "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
+  "benchmark": "319,503,360 (Entropy 2025 M(16,5) shortened; Micheli-Neri 2020 gives 319,256,438)",
+  "benchmark_cosets": 3362,
+  "benchmark_size": 319503360,
+  "witness_file": "witness.txt",
+  "witness_sha256": "5936c2236fd2f924d4cd6e86bb4ea70020b865325d436ba20f259a683ef54e0d",
+  "pairs_checked": 99440253,
+  "verifier_type": "canon",
+  "workers_default": 12
+}

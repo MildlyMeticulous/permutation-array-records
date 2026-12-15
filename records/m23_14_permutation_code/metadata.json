@@ -1,0 +1,13 @@
+{
+  "n": 23,
+  "d": 14,
+  "group": "M23",
+  "group_order": 10200960,
+  "cosets": 6,
+  "code_size": 61205760,
+  "benchmark": "10,200,960 (one M23 coset; BLS live page / Table 2)",
+  "witness_file": "witness.txt",
+  "witness_sha256": "a9b24893d7a1badf157e34fc83fc7a8dea5f907af6faf057ed0e93086fe3b6ce",
+  "pairs_checked": 15,
+  "verifier": "bundled C++ full-group verifier compiled by stdlib wrapper verify.py"
+}

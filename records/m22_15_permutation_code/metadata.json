@@ -1,0 +1,13 @@
+{
+  "n": 22,
+  "d": 15,
+  "group": "M22",
+  "group_order": 443520,
+  "cosets": 3,
+  "code_size": 1330560,
+  "benchmark": "1,039,126 (47,233 C22 cosets; BLS live page / Table 2)",
+  "witness_file": "witness.txt",
+  "witness_sha256": "55c2f846160fd52fdae7481b65519194beeedda7dc2f4bbf56707f2bb9918619",
+  "pairs_checked": 3,
+  "verifier": "bundled C++ full-group verifier compiled by stdlib wrapper verify.py"
+}
