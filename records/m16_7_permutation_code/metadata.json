@@ -1,15 +1,17 @@
 {
   "n": 16,
   "d": 7,
-  "cosets": 2278,
-  "code_size": 216501120,
+  "cosets": 2294,
+  "code_size": 218021760,
   "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
   "benchmark": "73,560,960 (774 cosets), BLS live coset page (paper v3 stale at 744)",
   "benchmark_cosets": 774,
   "benchmark_size": 73560960,
   "witness_file": "witness.txt",
-  "witness_sha256": "464990aa54112dea1d93e60267f287192b278c72ae05ae124baaf765c082746c",
+  "witness_sha256": "0a760df16477bb81d52579a2a12e17ca9c078cbe892a3b69e9be7c71d861b0a7",
   "pairs_checked": 2593503,
   "verifier_type": "bit",
-  "workers_default": 8
+  "workers_default": 8,
+  "pairs": 2630071,
+  "source": "Warm-seeded Tesla T4 CUDA ILS (opus_ls_cuda.cu)"
 }

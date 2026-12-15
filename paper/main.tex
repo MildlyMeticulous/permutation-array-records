@@ -1,0 +1,202 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\input{results_macros}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{Improved Lower Bounds for Permutation Arrays via Canonical Left-Coset Local Search}
+\author{MildlyMeticulous\thanks{Code, witnesses, SHA-256 digests, and standalone verifiers: \url{\RepoURL}.}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $M(n,d)$ denote the maximum cardinality of a permutation array of length $n$ with minimum pairwise Hamming distance at least $d$. Using explicit unions of left cosets of the Mathieu groups $M_{12}$, $M_{22}$, and $M_{23}$, we establish \TotalRecords{} improved lower bounds for $M(n,d)$ across $n \in \{13, 14, 15, 16, 17, 22, 23\}$. Notable improvements include $M(15,5) \ge \Mfifteenfive$ ($4.20\times$ the best published bound), $M(16,6) \ge \Msixteensix$ ($4.65\times$), $M(16,7) \ge \Msixteenseven$ ($2.96\times$), and $M(22,14) \ge \Mtwentytwofourteen$ ($10.24\times$). Our search combines a compact canonical indexing of the left-coset space $S_n / M_{12}$ derived from the sharp $5$-transitivity of $M_{12}$ with conflict-tracked iterated local search on multi-core CPUs and a consumer GPU. All \TotalRecords{} witnesses are publicly archived with SHA-256 digests and have been independently verified by two distinct exact algorithms: canonical bad-set verification and non-canonical bit-sliced full-group enumeration.
+\end{abstract}
+
+\section{Introduction}
+
+A \emph{permutation array} (or \emph{permutation code}) of length $n$ and minimum distance $d$ is a subset $C \subseteq S_n$ such that every pair of distinct permutations $\pi, \sigma \in C$ satisfies
+\[
+d_H(\pi, \sigma) := \bigl|\{ i \in \{0,\dots,n-1\} : \pi(i) \ne \sigma(i) \}\bigr| \ge d.
+\]
+The maximum size of such a subset is denoted $M(n,d)$. Permutation arrays have been studied in coding theory and combinatorics for applications including powerline communications, rank modulation in flash memory, and frequency-hopping channels, and tables of lower bounds have been maintained across a sequence of computational and algebraic papers~\cite{ChuColbournDukes2004,SmithMontemanni2012,BeregLevySudborough2018,MicheliNeri2020,Bereg2025Entropy}.
+
+A productive method for constructing large permutation arrays is the \emph{coset method}~\cite{BeregLevySudborough2018}: one selects a subgroup $G \le S_n$ whose internal minimum distance is at least $d$ and searches for a large collection of cosets whose pairwise minimum distance is also at least $d$. For $n \in \{13,\dots,17\}$ and $d \le 8$, the Mathieu group $M_{12}$ of order $95{,}040$ (acting on $12$ symbols and fixing the remaining $n-12$ symbols) has internal minimum distance $8$ and underlies the best previously published coset bounds in Table~1 of Bereg, Levy, and Sudborough~\cite{BeregLevySudborough2018}.
+
+In this note we show that the previously published greedy coset packings leave substantial room for improvement. By exploiting the sharp $5$-transitivity of $M_{12}$ to index the left-coset space $S_n / M_{12}$ canonically, we reduce pairwise coset-distance testing to an $O(1)$ lookup and apply conflict-tracked iterated local search ($1 \to 2$ and $2 \to 3$ exchanges) on both CPUs and a single consumer GPU (NVIDIA Tesla T4). Extending the search to natural actions of $M_{22}$ and $M_{23}$ yields further improvements at $n = 22$ and $n = 23$.
+
+\section{Conventions and Exact Verification Reduction}
+
+We compose permutations from right to left: $(s \circ g)(i) = s(g(i))$ for $i \in \{0,\dots,n-1\}$. Under this convention, a \emph{left coset} of a subgroup $G \le S_n$ with representative $r \in S_n$ is $rG = \{r \circ g : g \in G\}$, and the set of left cosets is $S_n / G$. All representatives in the accompanying repository are written as zero-based image vectors $(r(0), r(1), \dots, r(n-1))$.
+
+\begin{proposition}[Coset-distance reduction]
+\label{prop:reduction}
+Let $G \le S_n$ be a subgroup such that $d_H(g, \mathrm{id}) \ge d$ for all $g \in G \setminus \{\mathrm{id}\}$, and let $H_{d-1} := \{\sigma \in S_n : d_H(\sigma, \mathrm{id}) \le d - 1\}$. For any finite list of representatives $r_1, \dots, r_k \in S_n$, the union $C = \bigcup_{i=1}^k r_i G$ is a permutation array of size $k|G|$ and minimum distance at least $d$ if and only if, for every $1 \le i < j \le k$,
+\[
+r_j^{-1} r_i G \notin \{ hG : h \in H_{d-1} \}.
+\]
+\end{proposition}
+
+\begin{proof}
+Since Hamming distance is both left- and right-invariant on $S_n$, any two distinct elements $r_i g_1, r_i g_2$ within the same left coset satisfy $d_H(r_i g_1, r_i g_2) = d_H(g_2^{-1} g_1, \mathrm{id}) \ge d$. For two cosets $r_i G$ and $r_j G$ ($i < j$),
+\[
+\min_{g_1, g_2 \in G} d_H(r_i g_1, r_j g_2) = \min_{g \in G} d_H(r_j^{-1} r_i, g).
+\]
+This minimum is at most $d - 1$ if and only if there exists $g \in G$ such that $h := r_j^{-1} r_i g^{-1} \in H_{d-1}$, which holds if and only if $r_j^{-1} r_i G = hG$. Because $\mathrm{id} \in H_{d-1}$, the condition also forbids $r_j^{-1} r_i G = G$, guaranteeing that all $k$ left cosets are pairwise disjoint and $|C| = k|G|$.
+\end{proof}
+
+\subsection{Explicit $M_{12}$ generators and canonical coset indexing}
+
+For $n \in \{13, 14, 15, 16, 17\}$, we take $G = \langle g_1, g_2, g_3 \rangle \le S_n$ fixing $\{12, \dots, n-1\}$ pointwise, generated on $\{0,\dots,11\}$ by
+\begin{align*}
+g_1 &= (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0, 11), \\
+g_2 &= (9, 4, 6, 7, 1, 8, 2, 3, 5, 0, 11, 10), \\
+g_3 &= (0, 9, 3, 2, 8, 6, 5, 7, 4, 1, 10, 11).
+\end{align*}
+Direct breadth-first enumeration verifies $|G| = 95{,}040$, exact closure, sharp $5$-transitivity on $\{0,\dots,11\}$ (all $12 \cdot 11 \cdot 10 \cdot 9 \cdot 8 = 95{,}040$ ordered $5$-tuples occur uniquely), and moved-point distribution $\{0:1,\; 8:3{,}465,\; 9:1{,}760,\; 10:21{,}384,\; 11:33{,}120,\; 12:35{,}310\}$.
+
+To index $S_n / G$ canonically, observe that every element of a left coset $zG$ has the same \emph{tail} $(z(12), \dots, z(n-1))$, because $G$ fixes $\{12,\dots,n-1\}$. Let $V = \{0,\dots,n-1\} \setminus \{z(12),\dots,z(n-1)\}$ in ascending order, with $f = (v_0, v_1, v_2, v_3, v_4)$ its five smallest elements. By sharp $5$-transitivity of $G$, there is a unique $g \in G$ such that $(z \circ g)(t) = v_t$ for $t = 0,\dots,4$. The remaining seven values $((z \circ g)(5), \dots, (z \circ g)(11))$ form a permutation of $V \setminus \{v_0,\dots,v_4\}$, encoded by its Lehmer rank in $\{0,\dots,7!-1\}$. Pairing the compact tail index with this Lehmer rank yields a bijection
+\[
+\operatorname{canon} : S_n / G \xrightarrow{\;\sim\;} \bigl\{0, 1, \dots, \tfrac{n!}{95{,}040} - 1\bigr\}.
+\]
+For $n = 13, 14, 15, 16$, the quotient sizes are $65{,}520$, $917{,}280$, $13{,}759{,}200$, and $220{,}147{,}200$, respectively.
+
+\section{Main Results}
+
+\begin{theorem}
+The lower bounds in Tables~\ref{tab:m12} and~\ref{tab:mathieu} hold. Each bound is witnessed by an explicit list of left-coset representatives archived at \url{\RepoURL}.
+\end{theorem}
+
+\begin{table}[ht]
+\centering
+\caption{Verified $M_{12}$ left-coset lower bounds ($|G| = 95{,}040$). Benchmarks are taken from~\cite{BeregLevySudborough2018} and the live UT Dallas coset table unless noted otherwise.}
+\label{tab:m12}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Cell & New lower bound & Cosets $k$ & Best published bound & Gain \\
+\midrule
+$M(13,4)$ & \textbf{\Mthirteenfour} & \Kthirteenfour & 60,635,520 (638) & \Gthirteenfour \\
+$M(13,5)$ & \textbf{\Mthirteenfive} & \Kthirteenfive & 10,454,400 (110) & \Gthirteenfive \\
+$M(13,6)$ & \textbf{\Mthirteensix} & \Kthirteensix & 1,900,800 (20) & \Gthirteensix \\
+\midrule
+$M(14,5)$ & \textbf{\Mfourteenfive} & \Kfourteenfive & 60,445,440 (636) & \Gfourteenfive \\
+$M(14,6)$ & \textbf{\Mfourteensix} & \Kfourteensix & 10,929,600 (115) & \Gfourteensix \\
+$M(14,7)$ & \textbf{\Mfourteenseven} & \Kfourteenseven & 1,995,840 (21) & \Gfourteenseven \\
+$M(14,8)$ & \textbf{\Mfourteeneight} & \Kfourteeneight & 380,160 (4) & \Gfourteeneight \\
+\midrule
+$M(15,5)$ & \textbf{\Mfifteenfive} & \Kfifteenfive & 319,503,360\textsuperscript{a} & \Gfifteenfive \\
+$M(15,6)$ & \textbf{\Mfifteensix} & \Kfifteensix & 58,734,720 (618) & \Gfifteensix \\
+$M(15,7)$ & \textbf{\Mfifteenseven} & \Kfifteenseven & 15,491,520 (163) & \Gfifteenseven \\
+$M(15,8)$ & \textbf{\Mfifteeneight} & \Kfifteeneight & 1,900,800 (20) & \Gfifteeneight \\
+\midrule
+$M(16,6)$ & \textbf{\Msixteensix} & \Ksixteensix & 319,256,438\textsuperscript{b} & \Gsixteensix \\
+$M(16,7)$ & \textbf{\Msixteenseven} & \Ksixteenseven & 73,560,960\textsuperscript{c} & \Gsixteenseven \\
+$M(16,8)$ & \textbf{\Msixteeneight} & \Ksixteeneight & 16,061,760 (169) & \Gsixteeneight \\
+\midrule
+$M(17,7)$ & \textbf{\Mseventeenseven} & \Kseventeenseven & 99,497,746\textsuperscript{d} & $\Gseventeenseven$ \\
+$M(17,8)$ & \textbf{\Mseventeeneight} & \Kseventeeneight & 75,176,640 (791) & \Gseventeeneight \\
+\bottomrule
+\end{tabular}
+\vspace{4pt}
+\begin{minipage}{0.95\linewidth}
+\footnotesize
+\textsuperscript{a} Shortening $M(16,5) \ge 5{,}112{,}053{,}760$~\cite{Bereg2025Entropy} by $16$ gives $319{,}503{,}360$; Micheli--Neri~\cite{MicheliNeri2020} Theorem~4.6 ($q=16$) gives $319{,}256{,}438$. Both supersede the earlier $263{,}832{,}788$ bound.\\
+\textsuperscript{b} Micheli--Neri~\cite{MicheliNeri2020}, Theorem~4.6 ($q=16$); Table~1 of~\cite{BeregLevySudborough2018} has no entry for $M(16,6)$.\\
+\textsuperscript{c} Live UT Dallas coset page lists $774$ cosets ($73{,}560{,}960$); Table~1 of~\cite{BeregLevySudborough2018} lists $744$ cosets ($70{,}709{,}760$).\\
+\textsuperscript{d} Gilbert--Varshamov reference bound; no published coset entry was found for $M(17,7)$.
+\end{minipage}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Verified lower bounds using natural actions of $M_{22}$ ($|M_{22}| = 443{,}520$) and $M_{23}$ ($|M_{23}| = 10{,}200{,}960$), each with internal minimum distance $16$.}
+\label{tab:mathieu}
+\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Cell & Group & New lower bound & Cosets $k$ & Best published bound & Gain \\
+\midrule
+$M(22,14)$ & $M_{22}$ & \textbf{\Mtwentytwofourteen} & \Ktwentytwofourteen & 1,039,126 (47,233 $C_{22}$ cosets) & $\Gtwentytwofourteen$ \\
+$M(22,15)$ & $M_{22}$ & \textbf{\Mtwentytwofifteen} & \Ktwentytwofifteen & 1,039,126 & $\Gtwentytwofifteen$ \\
+$M(23,14)$ & $M_{23}$ & \textbf{\Mtwentythreefourteen} & \Ktwentythreefourteen & 10,200,960 (single $M_{23}$ coset) & $\Gtwentythreefourteen$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Scope of claims]
+All results in Tables~\ref{tab:m12} and~\ref{tab:mathieu} are explicit lower bounds proved by finite witnesses. We make no claim of global optimality for any $(n,d)$. An unverified branch-and-bound check suggests that $7$ cosets is maximal for this $M_{12}$ embedding at $M(14,8)$, and exhaustive radius-$4$ checks indicate that our $149$-coset $M(13,5)$ witness admits no $k \to k+1$ exchange for $k \le 4$; we report these as search diagnostics rather than formal upper bounds.
+\end{remark}
+
+\section{Search Algorithms}
+
+Finding a valid union of left cosets is equivalent to finding a large independent set in the Cayley-like coset incompatibility graph $\Gamma(S_n / G, B_{d-1})$, where $B_{d-1} = \{hG : h \in H_{d-1}\} \setminus \{G\}$ and $xG \sim yG$ iff $y^{-1} x G \in B_{d-1}$.
+
+\begin{itemize}
+\item \textbf{Explicit quotient-graph search ($n=13$):} The $65{,}520$-vertex incompatibility graph fits in $537\,\mathrm{MB}$ as a dense bitset adjacency matrix (degrees $650$, $4{,}115$, and $28{,}799$ for $d=4,5,6$). Multi-threaded iterated local search with $1 \to 2$ and $2 \to 3$ exchanges produced $934$, $149$, and $24$ cosets.
+\item \textbf{Implicit conflict-tracked ILS ($n=14, 15, 16$):} Storing the full adjacency matrix is infeasible for $n \ge 14$. Instead, our C++ solver (\texttt{opus\_ls.cpp} and variants) maintains two arrays over all $N_C = n!/95{,}040$ cosets: \texttt{conf[v]} (number of active cosets conflicting with $v$) and \texttt{sx[v]} (XOR of active slot IDs conflicting with $v$). Adding or removing a coset $xG$ updates $\{x b G : b \in B_{d-1}\}$. Whenever $\texttt{conf[v]} = 1$, $\texttt{sx[v]}$ directly identifies the unique blocking coset $s$, enabling fast $1 \to 2$ exchanges (and $2 \to 3$ exchanges via conflict-2 buckets) interspersed with random kicks.
+\item \textbf{GPU acceleration ($n=16$):} For $n=16$, $N_C = 220{,}147{,}200$ and the conflict arrays require $\approx 1.8\,\mathrm{GB}$, fitting comfortably inside the $15\,\mathrm{GB}$ GDDR6 VRAM of an NVIDIA Tesla T4 ($320\,\mathrm{GB/s}$ bandwidth). Our CUDA implementation (\texttt{opus\_ls\_cuda.cu}) executes neighbourhood updates via hardware \texttt{atomicAdd}/\texttt{atomicXor} across all $|B_{d-1}|$ threads in parallel and performs full-space scans for free and $1$-conflict vertices in $\approx 4\,\mathrm{ms}$. Tesla T4 runs produced the $15{,}632$-coset $M(16,6)$, $2{,}294$-coset $M(16,7)$, $288$-coset $M(16,8)$, $14{,}129$-coset $M(15,5)$, and $247$-coset $M(15,7)$ records.
+\item \textbf{Higher $n$ and larger Mathieu groups ($n=17, 22, 23$):} For $M(17,8)$ and $M(17,7)$, we combined fixed-tail slice embeddings with canonical bad-set random extension. For $M_{22}$ and $M_{23}$, we generated the groups from ATLAS standard generators and ran randomised left-coset search with exact pairwise checks.
+\end{itemize}
+
+\section{Independent Verification and Reproducibility}
+
+Every witness in \url{\RepoURL} is verified independently of the search code by two distinct exact methods:
+\begin{enumerate}
+\item \textbf{Canonical bad-set verification:} Standard-library Python scripts (\texttt{verify.py}) reconstruct $G$ from the three generators, build $B_{d-1}$ from all permutations moving at most $d-1$ points, and check $\operatorname{canon}(r_j^{-1} r_i) \notin B_{d-1}$ for all $\binom{k}{2}$ pairs.
+\item \textbf{Non-canonical bit-sliced full-group enumeration:} Independent C++ verifiers (\texttt{indep\_verify16.cpp} and round-2/3 audit tools) check group order, closure, and minimum moved points, then evaluate all $|G|$ group elements simultaneously via 64-bit word lanes for every pair of representatives—without using canonical indexing—confirming zero violations and exact pair-distance histograms.
+\end{enumerate}
+
+To reproduce any record locally from the repository root:
+\begin{verbatim}
+python verify_all.py --quick   # SHA-256 digests + fast verifiers
+python verify_all.py --all     # all 19 records
+\end{verbatim}
+
+\section*{Methodology and AI-Assistance Disclosure}
+
+Large language model coding agents (DeepSeek, Claude Opus, and Gemini) were used under human direction to assist with literature scouting, C++/CUDA solver implementation, and verification scripting. Every mathematical claim in this paper rests strictly on the deterministic, standalone exact verifiers and explicit witness files archived in the repository; no heuristic output or unverified agent claim is included.
+
+\begin{thebibliography}{9}
+
+\bibitem{ChuColbournDukes2004}
+W.~Chu, C.~J.~Colbourn, and P.~Dukes,
+\emph{Constructions for permutation codes in powerline communications},
+Designs, Codes and Cryptography \textbf{32} (2004), 51--64.
+
+\bibitem{SmithMontemanni2012}
+D.~H.~Smith and R.~Montemanni,
+\emph{A new table of permutation codes},
+Designs, Codes and Cryptography \textbf{63} (2012), 241--253.
+
+\bibitem{BeregLevySudborough2018}
+S.~Bereg, A.~Levy, and I.~H.~Sudborough,
+\emph{Constructing permutation arrays from groups},
+Designs, Codes and Cryptography \textbf{86} (2018), 1095--1111;
+preprint \texttt{arXiv:1511.04494v3}.
+
+\bibitem{MicheliNeri2020}
+G.~Micheli and A.~Neri,
+\emph{New lower bounds for permutation codes using linear block codes},
+IEEE Transactions on Information Theory \textbf{66} (2020), 4019--4025;
+preprint \texttt{arXiv:1901.08858}.
+
+\bibitem{Bereg2025Entropy}
+S.~Bereg, Z.~Miller, L.~G.~Mojica, L.~Morales, and I.~H.~Sudborough,
+\emph{Efficient algorithms for permutation arrays from permutation polynomials},
+Entropy \textbf{27}(10) (2025), 1031.
+
+\end{thebibliography}
+
+\end{document}

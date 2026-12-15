@@ -69,7 +69,7 @@ def check_chunk(args):
 
 def main():
     path=Path(__file__).resolve().parent / 'witness.txt'
-    n=16; d=7; expected=2278; workers=int(sys.argv[1]) if len(sys.argv)>1 else 8
+    n=16; d=7; expected=2294; workers=int(sys.argv[1]) if len(sys.argv)>1 else 8
     raw=path.read_bytes(); print('witness sha256:',hashlib.sha256(raw).hexdigest(),flush=True)
     reps=[]
     for line in raw.decode().splitlines():

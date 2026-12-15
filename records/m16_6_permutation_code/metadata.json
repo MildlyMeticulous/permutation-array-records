@@ -1,17 +1,17 @@
 {
   "n": 16,
   "d": 6,
-  "cosets": 15347,
-  "code_size": 1458578880,
+  "cosets": 15632,
+  "code_size": 1485665280,
   "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
   "benchmark": "319,256,438 (Micheli-Neri 2020, non-coset)",
   "benchmark_cosets": 3360,
   "benchmark_size": 319256438,
   "witness_file": "witness.txt",
-  "witness_sha256": "820b1eced6660db81203d37a2712b7d1b87583cc5242600a87084cca7dd529ce",
+  "witness_sha256": "a84d9ad8d4a5973e5290d1c88264c459c97a0d6014c8dad5192ab97b48fbad99",
   "pairs_checked": 112057935,
   "verifier_type": "canon",
   "workers_default": 12,
-  "pairs": 117757531,
-  "source": "Tesla T4 CUDA ILS (opus_ls_cuda.cu)"
+  "pairs": 122171896,
+  "source": "Warm-seeded Tesla T4 CUDA ILS (opus_ls_cuda.cu)"
 }

@@ -19,13 +19,13 @@ Under standard composition $(s \circ g)(i) = s(g(i))$, $G \cong M_{12} < S_n$ ac
 | $M(14, 6)$ | **16,441,920** | 173 | 10,929,600 (115) | +50.43% |
 | $M(14, 7)$ | **3,041,280** | 32 | 1,995,840 (21) | +52.38% |
 | $M(14, 8)$ | **665,280** | 7 | 380,160 (4) | +75.00% |
-| $M(15, 5)$ | **1,340,349,120** | 14,103 | 319,503,360 *(Entropy 2025 shortened)* | +319.51% (4.20x) |
+| $M(15, 5)$ | **1,342,820,160** | 14,129 | 319,503,360 *(Entropy 2025 shortened)* | +320.28% (4.20x) |
 | $M(15, 6)$ | **150,923,520** | 1,588 | 58,734,720 (618) | +156.96% (2.57x) |
-| $M(15, 7)$ | **22,429,440** | 236 | 15,491,520 (163) | +44.79% |
+| $M(15, 7)$ | **23,474,880** | 247 | 15,491,520 (163) | +51.53% |
 | $M(15, 8)$ | **3,421,440** | 36 | 1,900,800 (20) | +80.00% |
-| $M(16, 6)$ | **1,458,578,880** | 15,347 | 319,256,438 *(Micheli–Neri 2020)* | +356.87% (4.57x) |
-| $M(16, 7)$ | **216,501,120** | 2,278 | 73,560,960 (774, live BLS page) | +194.32% (2.94x) |
-| $M(16, 8)$ | **27,181,440** | 286 | 16,061,760 (169) | +69.23% |
+| $M(16, 6)$ | **1,485,665,280** | 15,632 | 319,256,438 *(Micheli–Neri 2020)* | +365.35% (4.65x) |
+| $M(16, 7)$ | **218,021,760** | 2,294 | 73,560,960 (774, live BLS page) | +196.38% (2.96x) |
+| $M(16, 8)$ | **27,371,520** | 288 | 16,061,760 (169) | +70.41% |
 | $M(17, 7)$ | **851,748,480** | 8,962 | 99,497,746 *(GV reference; no coset entry)* | 8.56x |
 | $M(17, 8)$ | **154,154,880** | 1,622 | 75,176,640 (791) | +105.06% (2.05x) |
 
@@ -74,7 +74,7 @@ Two independent exact verification schemes are used:
 
 These witnesses were discovered via an autonomous multi-agent computational search combining:
 - **Conflict-tracked iterated local search (C++):** `solvers/opus_ls.cpp` maintains exact conflict counts and single-conflict XOR keys on the canonical left-coset space, performing greedy fills, $1 \to 2$ swaps, and random kicks.
-- **CUDA GPU acceleration (Tesla T4):** `solvers/opus_ls_cuda.cu` and `solvers/colab_gpu_pusher.ipynb` keep the entire 220M-coset state for $n = 16$ in GPU VRAM (~1.9 GB) for parallel neighbourhood updates (`atomicAdd`/`atomicXor`) and ~4 ms full-space scans. This produced the `15,347`-coset $M(16, 6)$ (1.46B) and `286`-coset $M(16, 8)$ (27.2M) records in 5-minute T4 runs.
+- **CUDA GPU acceleration (Tesla T4):** `solvers/opus_ls_cuda.cu` and `solvers/colab_gpu_pusher.ipynb` keep the entire 220M-coset state for $n = 16$ in GPU VRAM (~1.9 GB) for parallel neighbourhood updates (`atomicAdd`/`atomicXor`) and ~4 ms full-space scans. This produced the `15,632`-coset $M(16, 6)$ (1.49B), `2,294`-coset $M(16, 7)$ (218.0M), `288`-coset $M(16, 8)$ (27.4M), `14,129`-coset $M(15, 5)$ (1.34B), and `247`-coset $M(15, 7)$ (23.5M) records on a single Tesla T4.
 - **Independent adversarial auditing:** Every claimed record was audited by independent verifiers and checked against published 2018–2026 literature before inclusion.
 
 ## Benchmark References

@@ -1,17 +1,17 @@
 {
   "n": 16,
   "d": 8,
-  "cosets": 286,
-  "code_size": 27181440,
+  "cosets": 288,
+  "code_size": 27371520,
   "group": "M12 fixing symbols 12..n-1 (zero-based 0..11 active)",
   "benchmark": "16,061,760 (169 cosets), Bereg-Levy-Sudborough / live coset page",
   "benchmark_cosets": 169,
   "benchmark_size": 16061760,
   "witness_file": "witness.txt",
-  "witness_sha256": "7a2afc5965d2f35e69da8956bee097e65375dcd4048bca6af86ba7311a1c61b2",
+  "witness_sha256": "02684139a31541bef3c395649ea96bee3286efb46540c0c4a57da3c137a7c85f",
   "pairs_checked": 35511,
   "verifier_type": "bit",
   "workers_default": 8,
-  "pairs": 40755,
-  "source": "Tesla T4 CUDA ILS (opus_ls_cuda.cu)"
+  "pairs": 41328,
+  "source": "Warm-seeded Tesla T4 CUDA ILS (opus_ls_cuda.cu)"
 }

@@ -125,7 +125,7 @@ def check_range(args):
 
 def main():
     path=Path(__file__).resolve().parent / 'witness.txt'
-    n=15; d=5; expected=14103; workers=int(sys.argv[1]) if len(sys.argv)>1 else 12
+    n=15; d=5; expected=14129; workers=int(sys.argv[1]) if len(sys.argv)>1 else 12
     raw=path.read_bytes(); print('witness sha256:',hashlib.sha256(raw).hexdigest(),flush=True)
     reps=[]
     for line in raw.decode().splitlines():
